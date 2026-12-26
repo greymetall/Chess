@@ -58,7 +58,10 @@ class BoardRenderer:
                 self._font_cache[key] = pygame.font.SysFont('Arial', font_size)
         return self._font_cache[key]
 
-    def draw_text(self, left_bottom, text: str, font_size: int = COORDINATE_FONT_SIZE, color: str = OUTER_BOARD_BORDER_COLOR, is_symbol: bool = False) -> None:
+    def draw_text(self, left_bottom, text: str,
+                  font_size: int = COORDINATE_FONT_SIZE,
+                  color: str = OUTER_BOARD_BORDER_COLOR,
+                  is_symbol: bool = False) -> None:
         """Render text onto the simple_draw surface using pygame.font"""
         surface = pygame.display.get_surface()
         if surface is None:
@@ -79,14 +82,15 @@ class BoardRenderer:
     def pixel_to_cell(self, px: float, py: float) -> tuple[int, int] | None:
         """Convert mouse pixel coordinates (px, py) to board coordinates (1..8), or None if outside"""
         x = int((px - self.START_X) // self.SIDE) + 1
-        y = int((py - self.START_Y) // self.SIDE) + 1            
+        y = int((py - self.START_Y) // self.SIDE) + 1
         return (x, y) if (1 <= x <= 8 and 1 <= y <= 8) else None
 
     def draw_board(self, board: Chessboard, selected: tuple[int, int] | None = None,
                    legal_moves: list[tuple[int, int]] | None = None,
                    illegal_moves: list[tuple[int, int]] | None = None,
-                   status_text: str = '') -> None:
-        """Render the complete board scene: squares, highlights, coordinates, pieces, and status bar"""
+                   status_text: str = '',
+                   footer_text: str = '') -> None:
+        """Render the complete board scene: squares, highlights, coordinates, pieces, and status bars"""
         if legal_moves is None:
             legal_moves = []
         if illegal_moves is None:
@@ -108,7 +112,16 @@ class BoardRenderer:
                 font_size=self.STATUS_FONT_SIZE,
                 color=self.LIGHT_SQUARE_COLOR
             )
-    
+
+        # Bottom settings bar (game mode, AI level, hotkeys)
+        if footer_text:
+            self.draw_text(
+                left_bottom=sd.get_point(self.START_X, 12),
+                text=footer_text,
+                font_size=16,
+                color=self.BOARD_COORDINATE_COLOR
+            )
+
         sd.finish_drawing()
 
     def _draw_squares(self, board: Chessboard, selected: tuple[int, int] | None) -> None:
@@ -118,14 +131,14 @@ class BoardRenderer:
             for x in range(1, 9):
                 px, py = self.cell_to_pixel(x, y)
                 cell_point = sd.get_point(px, py)
-    
+
                 if selected == (x, y):
                     cell_color = self.SELECTED_SQUARE_COLOR
                 elif (x, y) in last_move_cells:
                     cell_color = self.LAST_MOVE_COLOR
                 else:
                     cell_color = self.DARK_SQUARE_COLOR if (x + y) % 2 == 0 else self.LIGHT_SQUARE_COLOR
-    
+
                 sd.square(left_bottom=cell_point, side=self.SIDE, color=cell_color, width=0)
 
     def _draw_move_hints(self, board: Chessboard, legal_moves: list[tuple[int, int]],
@@ -145,7 +158,6 @@ class BoardRenderer:
             else:
                 # Draw a yellow dot in the center of empty legal squares
                 sd.circle(center_position=cell_center, radius=10, color=self.EMPTY_SQUARE_DOT_COLOR, width=0)
-    
         # Draw red crosses on illegal squares (e.g., pinned moves or check)
         for ix, iy in illegal_moves:
             px, py = self.cell_to_pixel(ix, iy)
@@ -182,7 +194,7 @@ class BoardRenderer:
                 font_size=self.COORDINATE_FONT_SIZE,
                 color=self.BOARD_COORDINATE_COLOR
             )
-            # Rank numbers along the left edge 
+            # Rank numbers along the left edge
             ny = self.START_Y + i * self.SIDE + self.SIDE // 2 - 10
             self.draw_text(
                 left_bottom=sd.get_point(self.START_X - 30, ny),
@@ -211,7 +223,7 @@ class BoardRenderer:
                         )
                         self.draw_text(
                             left_bottom=text_pos,
-                            text=piece.symbol, 
+                            text=piece.symbol,
                             font_size=self.PIECE_SYMB_FONT_SIZE,
                             color=self.LIGHT_PIECE_COLOR,
                             is_symbol=True
@@ -230,14 +242,13 @@ class BoardRenderer:
         box_w = self.SIDE * 4
         start_px = self.START_X + (self.SIDE * 8 - box_w) // 2
         start_py = self.START_Y + (self.SIDE * 8 - self.SIDE) // 2
-    
+
         rects = {}
         for i, name in enumerate(self.PROMOTION_CHOICES):
             x1 = start_px + i * self.SIDE
             y1 = start_py
             rects[name] = (x1, y1, x1 + self.SIDE, y1 + self.SIDE)
         return rects
-
 
     def pixel_to_promotion(self, px: float, py: float) -> str | None:
         """Return the chosen piece name if (px, py) falls inside a promotion button, else None"""
