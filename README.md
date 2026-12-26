@@ -1,4 +1,5 @@
 # Chess
+[![Run Chess Tests](https://github.com/greymetall/Chess/actions/workflows/tests.yml/badge.svg)](https://github.com/greymetall/Chess/actions/workflows/tests.yml)
 
 A desktop Chess game implemented in Python using an object-oriented architecture, a custom Make/Unmake move-generation engine, and an AI opponent powered by Minimax with Alpha-Beta pruning.
 
@@ -40,12 +41,17 @@ A desktop Chess game implemented in Python using an object-oriented architecture
 
 ## Requirements
 
-* Python 3.9+
+* Python 3.10+
 * `simple_draw`
 * `pygame` (or `pygame-ce`)
 
 ## How to Run
 
-```bash
-python chess_the_game.py
-```
+1. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Start the game:
+   ```bash
+   python chess_the_game.py
+   ```
